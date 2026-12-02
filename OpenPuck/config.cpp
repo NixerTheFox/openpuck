@@ -1,6 +1,7 @@
 #include "config.h"
 #include "rf_link.h" // g_rxWin (poll RX window persisted here)
 #include "haptics.h" // g_hapticBlockOn, g_hapticBlockMs
+#include <Arduino.h>
 #include <Adafruit_LittleFS.h>
 #include <InternalFileSystem.h>
 #include <string.h>
@@ -167,6 +168,25 @@ void saveCfg()
 	if (f.open(CFG_FILE, FILE_O_WRITE)) {
 		f.write((uint8_t *)&c, sizeof c);
 		f.close();
+	}
+}
+
+static bool s_saveSoon = false;
+static unsigned long s_saveSoonMs = 0;
+
+void saveCfgSoon()
+{
+	s_saveSoon = true;
+	s_saveSoonMs = millis();
+}
+
+void cfgSaveTask()
+{
+	// A flash erase+program stalls the CPU for milliseconds; writing once after
+	// a gesture settles, instead of per step, keeps that out of the RF poll.
+	if (s_saveSoon && millis() - s_saveSoonMs >= 1500u) {
+		s_saveSoon = false;
+		saveCfg();
 	}
 }
 

@@ -232,8 +232,20 @@ extern uint16_t g_loopWorstUs;
 uint8_t cfgExtRead(uint8_t index);
 void cfgExtWrite(uint8_t index, uint8_t value);
 
+// cfgExt slots (0xFF = unset). 0..2 belong to radio.cpp's last-good channel.
+// Controller LED brightness for the puck modes (1..100); the emulated types
+// keep theirs in TypeCfg.ledBright instead.
+#define CFG_EXT_CTRL_LED 8u
+// MDK dongle RGB LED ceiling (MDK_LED_BRIGHT_MIN..254; 255 would read as unset)
+#define CFG_EXT_DONGLE_LED 9u
+
 void loadCfg();
 void saveCfg();
+
+// Schedule a saveCfg() for when changes stop arriving; cfgSaveTask() (from
+// loop) performs it. For settings that change in rapid steps (gestures).
+void saveCfgSoon();
+void cfgSaveTask();
 // FULL factory wipe: reformat the internal LittleFS, erasing cfg.bin (modes/tunables/chords) AND bonds.bin
 // (paired controller). Irreversible; the caller reboots so the next boot comes up on clean defaults and the
 // controller must be re-paired. Gated behind explicit confirmation at every call site.
