@@ -369,6 +369,7 @@ static void handleSet(int slot, uint8_t rid, hid_report_type_t type,
 			 cmd == IBEX_CMD_GET_DEVICE_INFO ||         // 0xA1
 			 cmd == IBEX_CMD_GET_STRING_ATTRIBUTE ||    // 0xAE
 			 cmd == IBEX_CMD_GET_CHIPID ||              // 0xBA
+			 cmd == IBEX_CMD_GET_LED_COLOR ||           // 0xE9
 			 cmd == IBEX_CMD_TRITON_READ_SETTING ||     // 0xED
 			 cmd == IBEX_CMD_GET_SYSTEM_INFO);          // 0xF2
 
