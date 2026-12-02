@@ -37,6 +37,7 @@ using namespace Adafruit_LittleFS_Namespace;
 #include "serial_console.h"
 #include "wake_hid.h"
 #include "status_led.h"
+#include "ctrl_led.h"
 #include "pwr_switch.h"
 #include "usb_mount.h"
 #include "identity.h"
@@ -391,6 +392,8 @@ void loop()
 	t = micros();
 	faultDiagSetStage(6);
 	ledTask();
+	ctrlLedTask();
+	cfgSaveTask();
 	acc[6] += (uint32_t)(micros() - t);
 #if OPK_PWR_SWITCH
 	pwrSwitchTask();
@@ -435,6 +438,8 @@ void loop()
 	hapticTask();
 	faultDiagSetStage(6);
 	ledTask();
+	ctrlLedTask();
+	cfgSaveTask();
 #if OPK_PWR_SWITCH
 	pwrSwitchTask();
 #endif

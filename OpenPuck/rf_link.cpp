@@ -9,6 +9,7 @@
 #include "puck_hid.h" // g_cmdCapture (suppress I45 during feature-command capture)
 #include "controllers.h"
 #include "status_led.h"
+#include "ctrl_led.h"
 #include "fault_diag.h"
 #include "usb_mount.h" // modeSwitchReboot()
 #include <Adafruit_TinyUSB.h>
@@ -3756,6 +3757,20 @@ uint8_t rfConnTx(uint8_t ch, uint8_t s1, const uint8_t *payload, uint8_t plen,
 									  TB_DLF |
 									  TB_DUP) >>
 									 8);
+							// All-back + right-stick Y dims/brightens the dongle LED, left-stick
+							// Y the controller LED. Consume both sticks (raw rep bytes 10..17 =
+							// lx,ly,rx,ry, and the decoded copies) so the gesture doesn't also
+							// drive the host's sticks while held.
+							PuckInput &gi =
+								g_in[g_curSlot];
+							ledBrightnessFromStick(
+								gi.ry);
+							ctrlLedFromStick(gi.ly);
+							memset((uint8_t *)rep +
+								       10,
+							       0, 8);
+							gi.lx = gi.ly = gi.rx =
+								gi.ry = 0;
 						}
 						// Hand the report to the active controller. STREAM modes ignore it (they emit from task() reading
 						// g_in); PUSH modes (Xbox, puck/lizard) build + send their host report here.
